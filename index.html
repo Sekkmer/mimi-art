@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="description"
+      content="Draw, animate and export your own LED expressions for the Arkansek Mimi Pixel and Aero visors in Second Life. Works in your browser."
+    />
+    <meta name="theme-color" content="#0e1018" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2246%22%20height%3D%2238%22%20viewBox%3D%220%200%2046%2038%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%0A%3Cpath%20d%3D%22M4%2013Q5%207%2011%207h24q6%200%207%206l2%2011q.5%206-5.5%206h-7q-2.5%200-5-3l-1-1q-2.5-2.5-5%200l-1%201q-2.5%203-5%203h-7Q1.5%2030%202%2024Z%22%20fill%3D%22%23111622%22%20stroke%3D%22%2376efef%22%20stroke-width%3D%222.5%22%2F%3E%0A%3Cpath%20d%3D%22m10%2019%204-4%204%204m10%200%204-4%204%204%22%20stroke%3D%22%2376efef%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22m11%2022-1%202m4-2-1%202m20-2-1%202m4-2-1%202%22%20stroke%3D%22%23ff86b4%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Mimi Art · Arkansek</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        background: #0e1018;
+        color: #f4f4fd;
+        --ice: #78eff0;
+        --muted: #a9adc3;
+        --line: #333648;
+      }
+      body {
+        max-width: 1280px;
+        margin: auto;
+        padding: 28px;
+      }
+      header,
+      .row,
+      .bar,
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 23px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand b {
+        font-size: 23px;
+        letter-spacing: -0.9px;
+        line-height: 1.04;
+      }
+      .brand small {
+        display: block;
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: 2px;
+        color: var(--ice);
+      }
+      .product {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .product::before {
+        content: "";
+        height: 24px;
+        border-left: 1px solid var(--line);
+      }
+      #file-actions {
+        gap: 7px;
+      }
+      a {
+        color: var(--ice);
+        text-underline-offset: 3px;
+      }
+      #download {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ice);
+        outline-offset: 3px;
+      }
+      #quick {
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+        margin-top: auto;
+      }
+      #quick b {
+        color: var(--ice);
+      }
+      #quick p {
+        margin-bottom: 5px;
+      }
+
+      #how {
+        border-top: 1px solid var(--line);
+        margin-top: 17px;
+      }
+      #how p {
+        margin: 8px 0;
+      }
+      #frame {
+        display: block;
+        cursor: pointer;
+        min-height: 20px;
+      }
+      #play {
+        min-width: 85px;
+      }
+      #clock {
+        display: grid;
+        gap: 12px;
+      }
+      #duration {
+        margin: 0 0 12px;
+      }
+      #notice {
+        font-size: 13px;
+        margin: 6px 0;
+      }
+      #copy {
+        white-space: nowrap;
+      }
+      #response {
+        margin: 9px 0;
+      }
+      #still-tip {
+        overflow-wrap: anywhere;
+      }
+      #main-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      #name[aria-invalid="true"] {
+        border-color: #ff86b4;
+      }
+      #frame-id {
+        font-size: 14px;
+      }
+
+      #tools {
+        margin-top: -6px;
+      }
+      #board {
+        align-self: center;
+      }
+      #tools button:not(.sw),
+      #file-actions button,
+      #sample,
+      #copy,
+      nav button {
+        font-size: 14px;
+      }
+      #helptext {
+        margin-top: 5px;
+      }
+      input[type="file"][hidden] {
+        display: none;
+      }
+      @media (max-width: 700px) {
+        .product {
+          display: none;
+        }
+        header {
+          margin-bottom: 15px;
+        }
+        #file-actions button {
+          font-size: 13px;
+          padding: 7px 9px;
+        }
+      }
+      @media (max-width: 475px) {
+        header {
+          justify-content: center;
+          gap: 14px;
+        }
+        #file-actions {
+          justify-content: center;
+          width: 100%;
+        }
+        .brand b {
+          font-size: 21px;
+        }
+        .brand small {
+          font-size: 9px;
+        }
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(326px, 1fr);
+        gap: 18px;
+      }
+      section,
+      aside {
+        background: #191b26;
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid var(--line);
+        min-width: 0;
+      }
+      section {
+        display: flex;
+        flex-direction: column;
+        gap: 19px;
+      }
+      nav,
+      .bar {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      small,
+      footer,
+      .muted,
+      label,
+      p {
+        color: var(--muted);
+      }
+      small,
+      footer {
+        font-size: 13px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 24px;
+        letter-spacing: -0.7px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #44475b;
+        border-radius: 9px;
+        padding: 8px 11px;
+        background: #282c3a;
+        min-width: 0;
+        max-width: 100%;
+        accent-color: var(--ice);
+      }
+      button,
+      select,
+      input[type="color"],
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+      button:hover:enabled,
+      button[aria-pressed="true"] {
+        border-color: var(--ice);
+        color: var(--ice);
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      .primary {
+        font-weight: 650;
+        background: var(--ice);
+        color: #082127;
+        border: 1px solid transparent;
+      }
+      .primary:hover:enabled {
+        color: #082127;
+        background: #affff7;
+      }
+      input[type="number"] {
+        width: 75px;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      input[type="color"] {
+        height: 38px;
+        width: 42px;
+        padding: 4px;
+      }
+      input[type="text"],
+      select {
+        width: 100%;
+      }
+      input[type="text"],
+      output {
+        font:
+          13px/1.55 ui-monospace,
+          monospace;
+      }
+      .sw {
+        border-radius: 50%;
+        width: 26px;
+        height: 26px;
+        border: 2px solid #51536a;
+        box-shadow: inset 0 0 0 2px #191b26;
+      }
+      .sw[aria-pressed="true"] {
+        outline: 1px solid white;
+        border-color: #191b26;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        touch-action: none;
+        cursor: crosshair;
+        border-radius: 14px;
+        background: #0a0c12;
+        border: 1px solid #303448;
+      }
+      #tiny {
+        width: 168px;
+        background: #0d0e18;
+        image-rendering: pixelated;
+        cursor: default;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+        margin: 12px 0;
+      }
+      #frame-id {
+        font-variant-numeric: tabular-nums;
+        min-width: 65px;
+        text-align: center;
+      }
+      output {
+        display: block;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        padding: 11px;
+        background: #0e1018;
+        border-radius: 8px;
+        color: var(--ice);
+      }
+      p {
+        font-size: 14px;
+      }
+      #notice {
+        min-height: 1.5em;
+        color: #ffe4ae;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--ice);
+        margin-top: 10px;
+      }
+      details p {
+        margin: 8px 0;
+      }
+      footer {
+        padding: 16px 3px;
+      }
+      aside h2 {
+        margin-bottom: 10px;
+      }
+      .actions {
+        display: grid;
+        gap: 9px;
+      }
+      .flex {
+        flex: 1;
+        min-width: 106px;
+      }
+      @media (max-width: 910px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        body {
+          padding: 14px;
+        }
+        section,
+        aside {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 570px) {
+        button,
+        input,
+        select {
+          font-size: 13px;
+        }
+        #tiny {
+          width: 116px;
+        }
+        h1 {
+          font-size: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="46"
+          height="38"
+          viewBox="0 0 46 38"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 13Q5 7 11 7h24q6 0 7 6l2 11q.5 6-5.5 6h-7q-2.5 0-5-3l-1-1q-2.5-2.5-5 0l-1 1q-2.5 3-5 3h-7Q1.5 30 2 24Z"
+            fill="#111622"
+            stroke="#76efef"
+            stroke-width="2.5"
+          />
+          <path
+            d="m10 19 4-4 4 4m10 0 4-4 4 4"
+            stroke="#76efef"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="m11 22-1 2m4-2-1 2m20-2-1 2m4-2-1 2"
+            stroke="#ff86b4"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div><small>ARKANSEK</small><b>Mimi Art</b></div>
+        <span class="product">Pixel &amp; Aero</span>
+      </div>
+      <nav aria-label="Drawing" id="file-actions">
+        <button id="new" title="Start a blank drawing">New drawing</button>
+        <button id="open">Open</button>
+        <input id="file" type="file" accept=".json,application/json" hidden />
+        <button id="project">Save project</button>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <div id="main-title">
+          <h1>Draw on the visor</h1>
+          <button id="sample">✧ Try a twinkle</button>
+        </div>
+        <div class="bar" id="tools">
+          <input id="ink" type="color" value="#68f7ff" aria-label="Custom colour" />
+          <button id="erase" aria-pressed="false">Eraser</button>
+          <label><input id="mirror" type="checkbox" checked /> Mirror</label>
+          <button id="undo">Undo</button><button id="empty">Clear frame</button>
+        </div>
+        <canvas
+          id="board"
+          width="1032"
+          height="432"
+          aria-label="40 across, 13 down with 6 blush lights below"
+        ></canvas>
+        <div id="clock">
+          <div class="row">
+            <nav aria-label="Animation">
+              <button id="play" class="primary">▶ Play</button
+              ><button id="prev" aria-label="Previous frame">‹</button> <b id="frame-id">1 / 12</b
+              ><button id="next" aria-label="Next frame">›</button>
+              <button id="dup">Copy to next</button>
+            </nav>
+            <label><input type="checkbox" id="ghost" /> Show previous</label>
+          </div>
+          <input id="frame" type="range" aria-label="Frame" min="1" max="12" value="1" />
+        </div>
+        <div class="row">
+          <canvas
+            id="tiny"
+            width="256"
+            height="128"
+            aria-label="Frame as stored on the texture"
+          ></canvas>
+          <div class="flex">
+            <h2>Texture preview</h2>
+            <p>
+              Each square lights one dot. The eyes sit side by side. The cheeks and the bridge fit into
+              the last three rows.
+            </p>
+          </div>
+        </div>
+        <div id="quick">
+          <p>
+            <b>Getting started</b> &nbsp; Press Play to see the twinkle. Choose New drawing for a blank
+            visor. Draw on the dots, then use Copy to next to change a few lights at a time.
+          </p>
+          <details id="tips">
+            <summary>Painting in another app?</summary>
+            <p>
+              Save the grid, paint on a transparent layer and hide the guide before export. Each frame
+              has 32 × 16 cells. Fill a whole cell for each light. Work across each row from the top
+              left, then down.
+            </p>
+            <p>
+              Cyan and purple mark the eyes. Pink marks blush. Gold marks the bridge, top to bottom in
+              four strips. The four strips start at column 9 on row 14, column 17 on row 14, column 25
+              on row 15 and column 1 on row 15. Count from 1. The remaining dark cells stay empty.
+            </p>
+            <button id="guide">Download grid · 2048 px</button>
+          </details>
+        </div>
+      </section>
+      <aside>
+        <h2>Texture settings</h2>
+        <div class="row">
+          <label>Frames <input type="number" id="count" min="1" max="128" value="12" /></label>
+          <label>FPS <input type="number" id="fps" min="1" max="30" value="10" step=".1" /></label>
+        </div>
+        <div class="row">
+          <label class="field flex"
+            >Grid<select id="cols">
+              <option value="2">2 × 4</option>
+              <option value="4">4 × 8</option>
+              <option value="8" selected>8 × 16</option>
+              <option value="16">16 × 32</option>
+            </select></label
+          >
+          <label class="field flex"
+            >Colours<select id="mode">
+              <option value="rgb">Use artwork</option>
+              <option value="tint">Use visor tint</option>
+            </select></label
+          >
+        </div>
+        <label class="field"
+          >Where it plays<select id="target">
+            <option value="">Arcade</option>
+          </select></label
+        >
+        <label class="field" id="packLabel"
+          >Arcade name<input type="text" id="name" spellcheck="false" maxlength="16" value="nova"
+        /></label>
+        <p id="duration"></p>
+        <div class="actions">
+          <button class="primary" id="save">Save texture PNG</button>
+        </div>
+        <div id="notice" role="status"></div>
+        <h2>Put it on Mimi</h2>
+        <label class="field"
+          >Paste your uploaded texture UUID<input
+            type="text"
+            id="uuid"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Texture UUID from Second Life"
+        /></label>
+        <output id="line"></output>
+        <div class="row" id="response">
+          <small id="still-tip">Frame 1 is the still.</small><button id="copy">Copy line</button>
+        </div>
+        <p id="helptext">
+          On a full visor with the <b>Mimi Art</b> notecard, open <b>Edit → Contents → Mimi Art</b>.
+          Paste the line on its own and save.
+        </p>
+        <details id="how">
+          <summary>How do I use my animation?</summary>
+          <p>
+            One frame gives you a still image. For a loop, set Frames to the number you drew and FPS to
+            how many should play each second.
+          </p>
+          <p>
+            Choose Arcade to add a loop, or pick a face to replace its animation. Choose
+            <b>Use visor tint</b> for a white texture that picks up your visor colours.
+          </p>
+          <p>
+            Upload the PNG as a texture in Second Life. Copy its asset UUID into the box above. Use
+            <b>Copy line</b> to get the matching frames and speed.
+          </p>
+          <p>
+            Use one line per name. Put # at the start of the line to restore the original. For a chat
+            shortcut, add a line like <b>pack:nova !nova</b> to Mimi Emotes.
+          </p>
+          <p>
+            <b>Save project</b> keeps an editable copy on your device. You can reopen it here later.
+            Your UUID stays out of the project file.
+          </p>
+        </details>
+      </aside>
+    </main>
+    <footer>
+      <span>Drawings stay in your browser. Save a project before closing the tab.</span>
+      <a id="download" href="./index.html" download="Mimi Art.html">↓ Download offline editor</a>
+    </footer>
+    <script>
+      "use strict";
+      // Each LED has a drawing position (x, y) and a cell (u, v) in the 32 × 16 frame.
+      // Leave the unused cells transparent. The bridge occupies four folded strips.
+      const lights = [];
+      for (let y = 0; y < 13; ++y)
+        for (let u = 0; u < 32; ++u) lights.push([u + (u >= 16 ? 8 : 0), y, u, y, "eye"]);
+      let bridgeRow = 0;
+      for (const [u, v, height] of [
+        [8, 13, 3],
+        [16, 13, 3],
+        [24, 14, 2],
+        [0, 14, 2],
+      ]) {
+        for (let dy = 0; dy < height; ++dy, ++bridgeRow) {
+          for (let dx = 0; dx < 8; ++dx) lights.push([16 + dx, bridgeRow, u + dx, v + dy, "bridge"]);
+        }
+      }
+      for (let group = 0; group < 2; ++group) {
+        for (let i = 0; i < 3; ++i)
+          lights.push([4 + 27 * group + 2 * i, 14, 3 * group + i, 13, "blush"]);
+      }
+      const faces = [
+        ["love", "😍 Hearts"],
+        ["caret", "😊 Smile"],
+        ["wink", "😉 Wink"],
+        ["winkright", "😜 Wink R"],
+        ["happy", "🙂 Happy"],
+        ["veryhappy", "😄 Joy"],
+        ["affectionate", "😘 Kiss"],
+        ["blush", "😳 Blush"],
+        ["kitty", "😺 Kitty"],
+        ["uwu", "🌸 UwU"],
+        ["owo", "👀 OwO"],
+        ["shy", "🥺 Shy"],
+        ["nuzzle", "💕 Nuzzle"],
+        ["relaxed", "🌙 =w="],
+        ["smile", "☺ Sweet"],
+        ["embarrassed", "🙈 Eep"],
+        ["curious", "🐾 Curious"],
+        ["excited", "🤩 Excited"],
+        ["laughing", "😂 Laugh"],
+        ["xd", "🤣 XD"],
+        ["sparkle", "✨ Stars"],
+        ["smug", "😏 Smug"],
+        ["squeeze", "😣 >.<"],
+        ["surprised", "😮 Oh!"],
+        ["angry", "😡 Angry"],
+        ["annoyed", "😒 Ugh"],
+        ["suspicious", "🧐 Hmm"],
+        ["confused", "🤨 Huh?"],
+        ["shocked", "😱 Shock"],
+        ["sad", "🙁 Sad"],
+        ["crying", "😭 Cry"],
+        ["determined", "😤 Focus"],
+        ["thinking", "🤔 Think"],
+        ["loading", "⏳ Load"],
+        ["error", "⚠ Error"],
+        ["dizzy", "😵 Dizzy"],
+        ["dead", "💀 X_X"],
+        ["sleepy", "🥱 Yawn"],
+        ["sleeping", "💤 Snooze"],
+        ["wake", "☀ Wake"],
+        ["glanceleft", "⬅ Left"],
+        ["glanceup", "⬆ Up"],
+        ["glanceright", "➡ Right"],
+        ["glancedown", "⬇ Down"],
+        ["blink", "👁 Blink"],
+        ["doubleblink", "👀 Twice"],
+        ["neutral", "😐 Rest"],
+        ["breathe", "🫧 Breathe"],
+      ];
+      const $ = (id) => document.getElementById(id);
+      const board = $("board"),
+        ctx = board.getContext("2d"),
+        tiny = $("tiny").getContext("2d");
+      const blank = () => Array(512).fill(""),
+        frames = Array.from({ length: 512 }, blank),
+        historyStack = [];
+      const cell = ([, , u, v]) => v * 32 + u;
+      const mirror = lights.map(([x, y]) => lights.find((q) => q[0] === 39 - x && q[1] === y));
+      const frameCt = () => +$("count").value,
+        cols = () => +$("cols").value,
+        colour = () => $("mode").value,
+        fps = () => +$("fps").value;
+      const msg = (s) => ($("notice").textContent = s);
+      let changed = false;
+      if (location.protocol === "file:") $("download").remove();
+      let f = 0,
+        playing = 0,
+        start = 0,
+        erasing = false,
+        painting = false,
+        last = null;
+      for (const [id, label] of faces) $("target").add(new Option(label + " · " + id, id));
+      for (const [hex, label] of [
+        ["#68f7ff", "Ice"],
+        ["#ffc65b", "Gold"],
+        ["#ff77ad", "Candy"],
+        ["#a498ff", "Violet"],
+        ["#ffffff", "White"],
+      ]) {
+        const b = document.createElement("button");
+        b.className = "sw";
+        b.style.background = hex;
+        b.dataset.ink = hex;
+        b.setAttribute("aria-label", label);
+        b.onclick = () => {
+          $("ink").value = hex;
+          pen(false);
+        };
+        $("tools").insertBefore(b, $("ink"));
+      }
+      function pen(erase) {
+        erasing = erase;
+        $("erase").setAttribute("aria-pressed", erase);
+        document
+          .querySelectorAll(".sw")
+          .forEach((b) => b.setAttribute("aria-pressed", !erase && b.dataset.ink === $("ink").value));
+      }
+      function bounds() {
+        const n = frameCt(),
+          g = cols();
+        if (!Number.isInteger(n) || n < 1 || n > 2 * g * g || !$("fps").checkValidity() || fps() < 1)
+          return false;
+        return true;
+      }
+      function target() {
+        return $("target").value || "pack:" + $("name").value.trim().toLowerCase();
+      }
+      function details() {
+        const n = frameCt(),
+          g = cols(),
+          ink = colour(),
+          id = target(),
+          uuid = $("uuid").value.trim().toLowerCase();
+        const named = /^(?:pack:)?[a-z][a-z0-9_-]{0,15}$/.test(id);
+        const valid =
+          /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(uuid) && /[1-9a-f]/.test(uuid);
+        $("name").setAttribute("aria-invalid", String(!named));
+        $("packLabel").style.display = $("target").value ? "none" : "grid";
+        $("duration").textContent = bounds()
+          ? (n / fps()).toFixed(2) + " s per pass · " + n + " of " + 2 * g * g + " slots"
+          : "Choose 1–" + 2 * g * g + " frames and 1–30 fps.";
+        const ok = named && bounds();
+        $("save").disabled = $("project").disabled = !ok;
+        $("play").disabled =
+          $("frame").disabled =
+          $("prev").disabled =
+          $("next").disabled =
+          $("sample").disabled =
+            !bounds();
+        if (!named) msg("Start with a letter. Use up to 16 letters, numbers, underscores or dashes.");
+        else if (!bounds()) msg("Check your grid, frames and FPS.");
+        else msg("");
+        $("line").textContent = ok
+          ? [id, valid ? uuid : "YOUR-UUID", n, fps(), g + "x" + 2 * g, ink, 0, 0].join(" ")
+          : "Check the name, frames and FPS.";
+        $("copy").disabled = !ok || !valid;
+        $("still-tip").textContent =
+          uuid && !valid
+            ? "Check the texture UUID."
+            : $("target").value
+              ? "Frame 1 is the still."
+              : "Play with /77 pack " + id.slice(5);
+      }
+      function dot(c, x, y, cheek, r) {
+        c.beginPath();
+        if (cheek) {
+          c.moveTo(x - r * 0.5, y + r);
+          c.lineTo(x + r * 0.5, y - r);
+          c.lineCap = "round";
+          c.lineWidth = r * 0.76;
+          c.strokeStyle = c.fillStyle;
+          c.stroke();
+        } else {
+          c.arc(x, y, r, 0, 2 * Math.PI);
+          c.fill();
+        }
+      }
+      function draw() {
+        const n = frameCt();
+        ctx.clearRect(0, 0, board.width, board.height);
+        tiny.fillStyle = "#090b13";
+        tiny.fillRect(0, 0, 256, 128);
+        for (const p of lights) {
+          const [x, y, u, v, kind] = p,
+            i = cell(p),
+            on = frames[f][i],
+            cheek = kind === "blush",
+            bridge = kind === "bridge";
+          const col = colour() === "tint" ? (cheek ? "#ff79b9" : "#68f7ff") : on;
+          const shadow = $("ghost").checked && f && !playing && frames[f - 1][i];
+          ctx.fillStyle = on
+            ? col
+            : shadow
+              ? "#555b77"
+              : cheek
+                ? "#4d3448"
+                : bridge
+                  ? "#343140"
+                  : "#232a3b";
+          if (on) {
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 15;
+          }
+          dot(ctx, 48 + x * 24, 42 + y * 24, cheek, cheek ? 15 : 9.1);
+          ctx.shadowBlur = 0;
+          tiny.fillStyle = on ? col : cheek ? "#472239" : bridge ? "#383129" : "#222537";
+          tiny.fillRect(8 * u, 8 * v, 7, 7);
+        }
+        $("frame-id").textContent = f + 1 + " / " + n;
+        $("frame").value = f + 1;
+        $("undo").disabled = !historyStack.length;
+        $("dup").disabled = !bounds() || f + 1 >= n;
+      }
+      function stop() {
+        cancelAnimationFrame(playing);
+        playing = 0;
+        $("play").textContent = "▶ Play";
+      }
+      function jump(i) {
+        stop();
+        const n = bounds() ? frameCt() : 1;
+        f = (n + i) % n;
+        draw();
+      }
+      function mark(k = f) {
+        changed = true;
+        historyStack.push([k, frames[k].slice()]);
+        if (historyStack.length > 128) historyStack.shift();
+      }
+      function paint(e) {
+        const r = board.getBoundingClientRect();
+        const x = (((e.clientX - r.left) * board.width) / r.width - 48) / 24,
+          y = (((e.clientY - r.top) * board.height) / r.height - 42) / 24;
+        const point = [x, y],
+          a = last || point,
+          len = Math.max(1, Math.ceil(Math.hypot(x - a[0], y - a[1]) * 2));
+        for (let k = 1; k <= len; k++) {
+          const h = Math.round(a[0] + ((x - a[0]) * k) / len),
+            v = Math.round(a[1] + ((y - a[1]) * k) / len);
+          const i = lights.findIndex((p) => p[0] === h && p[1] === v);
+          if (i < 0) continue;
+          frames[f][cell(lights[i])] = painting;
+          if ($("mirror").checked) frames[f][cell(mirror[i])] = painting;
+        }
+        last = point;
+        draw();
+      }
+      board.oncontextmenu = (e) => e.preventDefault();
+      board.onpointerdown = (e) => {
+        if (!e.isPrimary || !bounds()) return;
+        stop();
+        mark();
+        board.setPointerCapture(e.pointerId);
+        painting = erasing || e.button === 2 ? "" : $("ink").value;
+        paint(e);
+      };
+      board.onpointermove = (e) => {
+        if (e.isPrimary && painting !== false) paint(e);
+      };
+      board.onlostpointercapture = () => {
+        painting = false;
+        last = null;
+      };
+      $("ink").oninput = () => pen(false);
+      $("erase").onclick = () => pen(!erasing);
+      $("undo").onclick = () => {
+        if (historyStack.length) {
+          changed = true;
+          const [i, row] = historyStack.pop();
+          frames[i] = row;
+          jump(i);
+        }
+      };
+      $("empty").onclick = () => {
+        stop();
+        mark();
+        frames[f] = blank();
+        draw();
+      };
+      $("prev").onclick = () => jump(f - 1);
+      $("next").onclick = () => jump(f + 1);
+      $("dup").onclick = () => {
+        if (f + 1 < frameCt()) {
+          mark(f + 1);
+          frames[f + 1] = frames[f].slice();
+          jump(f + 1);
+        }
+      };
+      $("frame").oninput = (e) => jump(+e.target.value - 1);
+      $("play").onclick = () => {
+        if (playing) {
+          stop();
+          draw();
+          return;
+        }
+        if (!bounds()) return;
+        start = performance.now() - (1000 * f) / fps();
+        $("play").textContent = "Ⅱ Pause";
+        function animate(t) {
+          const j = Math.max(0, Math.floor(((t - start) * fps()) / 1000)) % frameCt();
+          playing = requestAnimationFrame(animate);
+          if (j !== f) {
+            f = j;
+            draw();
+          }
+        }
+        playing = requestAnimationFrame(animate);
+      };
+      $("ghost").onchange = draw;
+      for (const id of ["target", "mode", "name", "uuid", "count", "cols", "fps"])
+        $(id).oninput = () => {
+          if (id !== "uuid") changed = true;
+          if (["count", "cols", "fps"].includes(id)) {
+            stop();
+            $("count").max = 2 * cols() ** 2;
+            if (bounds()) {
+              $("frame").max = frameCt();
+              f = Math.min(f, frameCt() - 1);
+            }
+          }
+          details();
+          draw();
+        };
+      function twinkle(preview) {
+        if (!bounds()) return;
+        if (changed && !confirm("Replace the visible frames with a twinkle?")) return;
+        $("uuid").value = "";
+        details();
+        for (let k = 0; k < frameCt(); k++) {
+          const t = (2 * Math.PI * k) / frameCt();
+          frames[k] = blank();
+          for (const p of lights) {
+            const [x, y, , , type] = p,
+              dx = Math.abs(19.5 - x);
+            const a = Math.abs(dx - 11.5),
+              b = Math.abs(6 - y);
+            const star = (a + 0.7) * (b + 0.7) < 2.95 + 1.6 * Math.cos(t);
+            const mini = Math.abs(dx - 4.5) + Math.abs(3 - y) < 1.6 + Math.sin(t);
+            if (type === "blush") frames[k][cell(p)] = "#ff77ad";
+            else if (star || mini)
+              frames[k][cell(p)] = mini ? "#ffc65b" : a + b < 2 ? "#ffffff" : "#68f7ff";
+          }
+        }
+        historyStack.length = 0;
+        changed = preview;
+        jump(0);
+        if (preview && frameCt() > 1) $("play").click();
+      }
+      $("sample").onclick = () => twinkle(true);
+      function sheet(guide = false, block = 2048 / (32 * cols())) {
+        const s = document.createElement("canvas"),
+          g = cols();
+        s.width = s.height = 32 * g * block;
+        const c = s.getContext("2d");
+        const limit = guide ? g * g * 2 : frameCt();
+        for (let t = 0; t < limit; t++) {
+          const x = (t % g) * 32,
+            y = Math.floor(t / g) * 16;
+          if (guide) {
+            c.fillStyle = "#111520";
+            c.fillRect(x * block, y * block, 32 * block, 16 * block);
+          }
+          for (const p of lights) {
+            const [, , u, v, kind] = p,
+              lit = frames[t][cell(p)];
+            if (!guide && !lit) continue;
+            c.fillStyle = guide
+              ? kind === "blush"
+                ? "#f379a8"
+                : kind === "bridge"
+                  ? "#ecb755"
+                  : u < 16
+                    ? "#529ba7"
+                    : "#877cca"
+              : colour() === "tint"
+                ? "#ffffff"
+                : lit;
+            const gap = guide ? 1 : 0;
+            c.fillRect((x + u) * block, (y + v) * block, block - gap, block - gap);
+          }
+          if (guide) {
+            c.strokeStyle = "#f1f5ff";
+            c.lineWidth = 2;
+            c.strokeRect(x * block + 1, y * block + 1, 32 * block - 2, 16 * block - 2);
+          }
+        }
+        return s;
+      }
+      function download(name, url) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+      }
+      $("guide").onclick = () => download("Mimi - Animation Grid.png", sheet(true).toDataURL());
+      $("save").onclick = () => {
+        if (!frames.slice(0, frameCt()).some((frame) => frame.some(Boolean)))
+          return msg("Light a dot or try the twinkle first.");
+        download(target().replace("pack:", "") + "-" + frameCt() + "-frames.png", sheet().toDataURL());
+        msg("Upload this PNG as a texture and copy its UUID.");
+      };
+
+      // Local project files store only selected settings and painted cells.
+      // The user supplies a fresh texture UUID after uploading their exported PNG.
+      const addressSet = new Set(lights.map(cell));
+      function clearOK() {
+        return !changed || confirm("Discard unsaved changes to this drawing?");
+      }
+      function loadDrawing(rows, { grid, rate, name, mode }) {
+        stop();
+        frames.forEach((_, i) => (frames[i] = rows[i] || blank()));
+        $("cols").value = grid;
+        $("count").max = 2 * grid * grid;
+        $("count").value = rows.length;
+        $("frame").max = rows.length;
+        $("fps").value = rate;
+        $("mode").value = mode;
+        $("target").value = name.startsWith("pack:") ? "" : name;
+        $("name").value = name.startsWith("pack:") ? name.slice(5) : "nova";
+        $("uuid").value = "";
+        $("ghost").checked = false;
+        $("mirror").checked = true;
+        historyStack.length = 0;
+        pen(false);
+        changed = false;
+        details();
+        jump(0);
+      }
+      $("new").onclick = () => {
+        if (!clearOK()) return;
+        loadDrawing(Array.from({ length: 12 }, blank), {
+          grid: 8,
+          rate: 10,
+          name: "pack:nova",
+          mode: "rgb",
+        });
+      };
+      $("project").onclick = () => {
+        const rows = frames
+          .slice(0, frameCt())
+          .map((row) => row.flatMap((colour, k) => (colour ? [[k, colour]] : [])));
+        const project = {
+          format: "mimi-art-1",
+          grid: cols(),
+          rate: fps(),
+          name: target(),
+          mode: colour(),
+          rows,
+        };
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(project)], { type: "application/json" }),
+        );
+        download(target().replace("pack:", "") + ".mimi-art.json", url);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        changed = false;
+        msg("Open this project here to keep drawing.");
+      };
+      function readProject(data) {
+        const { format, grid, rate, name, mode, rows } = data;
+        if (
+          format !== "mimi-art-1" ||
+          ![2, 4, 8, 16].includes(grid) ||
+          !Number.isFinite(rate) ||
+          rate < 1 ||
+          rate > 30 ||
+          !Number.isInteger(10 * rate) ||
+          typeof name !== "string" ||
+          (!faces.some(([id]) => id === name) && !/^pack:[a-z][a-z0-9_-]{0,15}$/.test(name)) ||
+          !["rgb", "tint"].includes(mode) ||
+          !Array.isArray(rows) ||
+          !rows.length ||
+          rows.length > 2 * grid * grid
+        )
+          throw Error("Invalid drawing");
+        return rows.map((points) => {
+          if (!Array.isArray(points) || points.length > lights.length) throw Error("Invalid frame");
+          const row = blank();
+          for (const p of points) {
+            if (
+              !Array.isArray(p) ||
+              p.length !== 2 ||
+              !addressSet.has(p[0]) ||
+              row[p[0]] ||
+              typeof p[1] !== "string" ||
+              !/^#[0-9a-f]{6}$/i.test(p[1])
+            )
+              throw Error("Invalid cell");
+            row[p[0]] = p[1];
+          }
+          return row;
+        });
+      }
+      $("open").onclick = () => $("file").click();
+      $("file").onchange = async () => {
+        const file = $("file").files[0];
+        $("file").value = "";
+        if (!file) return;
+        try {
+          if (file.size > 5000000) throw Error("Oversized file");
+          const project = JSON.parse(await file.text());
+          const rows = readProject(project);
+          if (clearOK()) loadDrawing(rows, project);
+        } catch {
+          msg("Open a .mimi-art.json file saved by Mimi Art.");
+        }
+      };
+
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("line").textContent);
+          msg("Copied. Paste into Mimi Art.");
+        } catch {
+          const s = window.getSelection();
+          s.selectAllChildren($("line"));
+          msg("Copy the selected line into Mimi Art.");
+        }
+      };
+      pen(false);
+      twinkle(false);
+    </script>
+  </body>
+</html>
