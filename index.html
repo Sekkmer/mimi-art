@@ -134,14 +134,89 @@
         font-size: 13px;
         margin: 6px 0;
       }
-      #copy {
-        white-space: nowrap;
+      #steps {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
       }
-      #response {
-        margin: 9px 0;
+      #steps article {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        background: #191b26;
+        border-radius: 20px;
+        padding: 22px 24px;
+        border: 1px solid var(--line);
       }
-      #still-tip {
+      #steps h2 {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 0;
+      }
+      #steps .index {
+        display: inline-grid;
+        place-items: center;
+        font-size: 13px;
+        background: var(--ice);
+        color: #0e1018;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+      }
+      #steps .optional {
+        color: #ff9fca;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      #steps .copy {
+        margin-left: auto;
+        font-size: 14px;
+      }
+      #steps output {
+        user-select: all;
+      }
+      #steps small {
+        display: block;
+        line-height: 1.5;
         overflow-wrap: anywhere;
+      }
+      #steps .guide {
+        margin-top: auto;
+      }
+      #steps .ready {
+        color: var(--ice);
+      }
+      #steps .ready:empty {
+        display: none;
+      }
+      #steps .chat {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #steps .chat input {
+        flex: 1 1 105px;
+        width: auto;
+        min-width: 0;
+      }
+      #steps .chat output {
+        flex: 1 1 155px;
+      }
+      #steps input[aria-invalid="true"], #uuid[aria-invalid="true"] {
+        border-color: #ff9fca;
+      }
+      @media (max-width: 780px) {
+        #steps {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #steps article {
+          padding: 18px;
+        }
       }
       #main-title {
         display: flex;
@@ -166,7 +241,6 @@
       #tools button:not(.sw),
       #file-actions button,
       #sample,
-      #copy,
       nav button {
         font-size: 14px;
       }
@@ -557,22 +631,12 @@
         </div>
         <div id="notice" role="status"></div>
         <h2>Put it on Mimi</h2>
-        <label class="field"
-          >Paste your uploaded texture UUID<input
-            type="text"
-            id="uuid"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Texture UUID from Second Life"
-        /></label>
-        <output id="line"></output>
-        <div class="row" id="response">
-          <small id="still-tip">Frame 1 is the still.</small><button id="copy">Copy line</button>
-        </div>
-        <p id="helptext">
-          On a full visor with the <b>Mimi Art</b> notecard, open <b>Edit → Contents → Mimi Art</b>.
-          Paste the line on its own and save.
-        </p>
+        <p>Upload the PNG in Second Life. Right-click the texture in inventory and copy its UUID.</p>
+        <label class="field">Texture UUID
+          <input id="uuid" type="text" autocomplete="off" spellcheck="false"
+            placeholder="Paste your texture UUID here" />
+        </label>
+        <p id="helptext">On your full visor, open <b>Edit → Contents</b>. The two lines below go in different notecards.</p>
         <details id="how">
           <summary>How do I use my animation?</summary>
           <p>
@@ -584,12 +648,10 @@
             <b>Use visor tint</b> for a white texture that picks up your visor colours.
           </p>
           <p>
-            Upload the PNG as a texture in Second Life. Copy its asset UUID into the box above. Use
-            <b>Copy line</b> to get the matching frames and speed.
+            New loops usually appear on the second Arcade page. Pause chat or remove the shortcut to keep playing them by hand.
           </p>
           <p>
-            Use one line per name. Put # at the start of the line to restore the original. For a chat
-            shortcut, add a line like <b>pack:nova !nova</b> to Mimi Emotes.
+            To restore an original face, put # at the start of its line in Mimi Art and save. Remove any extra shortcut you added in Mimi Emotes too.
           </p>
           <p>
             <b>Save project</b> keeps an editable copy on your device. You can reopen it here later.
@@ -597,6 +659,31 @@
           </p>
         </details>
       </aside>
+      <div id="steps">
+        <article aria-labelledby="art-title">
+          <h2 id="art-title">
+            <span class="index">1</span> Mimi Art
+            <button class="copy" id="copy">Copy art line</button>
+          </h2>
+          <p id="art-tip">Add this line to Mimi Art to install your animation.</p>
+          <output id="line" aria-label="Mimi Art line"></output>
+          <small class="ready" id="copied-art" role="status"></small>
+          <small class="guide" id="still-tip"></small>
+        </article>
+        <article aria-labelledby="chat-title">
+          <h2 id="chat-title">
+            <span class="index">2</span> Mimi Emotes <span class="optional">Optional</span>
+            <button class="copy" id="copy-chat">Copy chat line</button>
+          </h2>
+          <p>Choose a shortcut. Save the generated line in Mimi Emotes to react in chat.</p>
+          <div class="chat">
+            <input id="shortcut" aria-label="Chat shortcut" type="text" spellcheck="false" autocomplete="off" />
+            <output id="chat-line" aria-label="Mimi Emotes line"></output>
+          </div>
+          <small class="ready" id="copied-chat" role="status"></small>
+          <small class="guide" id="chat-tip"></small>
+        </article>
+      </div>
     </main>
     <footer>
       <span>Drawings stay in your browser. Save a project before closing the tab.</span>
@@ -761,12 +848,27 @@
           ? [id, valid ? uuid : "YOUR-UUID", n, fps(), g + "x" + 2 * g, ink, 0, 0].join(" ")
           : "Check the name, frames and FPS.";
         $("copy").disabled = !ok || !valid;
-        $("still-tip").textContent =
-          uuid && !valid
+        $("uuid").setAttribute("aria-invalid", String(!!uuid && !valid));
+        $("copied-art").textContent = "";
+        const face = $("target").value;
+        const name = face || id.slice(5);
+        $("art-tip").textContent = face
+          ? "Save this line in Mimi Art to replace " + faces.find(([key]) => key === face)[1] + ". Existing shortcuts still work."
+          : "Save this line in Mimi Art to add a loop to Arcade. Use one line per name.";
+        $("still-tip").textContent = !ok
+          ? "Check your animation settings above."
+          : uuid && !valid
             ? "Check the texture UUID."
-            : $("target").value
-              ? "Frame 1 is the still."
-              : "Play with /77 pack " + id.slice(5);
+            : !uuid
+              ? "Paste your uploaded texture UUID above to finish the line."
+              : face
+                ? "Try /77 play " + name + " or pick it in Faces. The first frame is the still."
+                : "Look in Arcade or type /77 pack " + name + " in Nearby Chat.";
+        if ($("shortcut").dataset.target !== id) {
+          $("shortcut").dataset.target = id;
+          $("shortcut").value = named ? "!" + name : "";
+        }
+        chatLine();
       }
       function dot(c, x, y, cheek, r) {
         c.beginPath();
@@ -1025,6 +1127,7 @@
         $("target").value = name.startsWith("pack:") ? "" : name;
         $("name").value = name.startsWith("pack:") ? name.slice(5) : "nova";
         $("uuid").value = "";
+        delete $("shortcut").dataset.target;
         $("ghost").checked = false;
         $("mirror").checked = true;
         historyStack.length = 0;
@@ -1112,16 +1215,37 @@
         }
       };
 
-      $("copy").onclick = async () => {
+      function chatLine() {
+        const box = $("shortcut");
+        const word = box.value.trim();
+        const valid = word.length > 0 && !/\s/.test(word) && [...word].length <= 24;
+        const targetOK = $("name").getAttribute("aria-invalid") !== "true" && bounds();
+        box.setAttribute("aria-invalid", String(!valid));
+        $("copied-chat").textContent = "";
+        $("copy-chat").disabled = !valid || !targetOK;
+        $("chat-line").textContent = !targetOK
+          ? "Check the animation settings."
+          : valid ? target() + " " + word : "Enter one shortcut.";
+        $("chat-tip").textContent = !valid
+          ? "Use one shortcut of up to 24 characters, without spaces."
+          : "After saving both cards, try " + word + " in Test chat. If it’s already on another line, remove it there first.";
+      }
+      $("shortcut").oninput = chatLine;
+      async function copyLine(id, card, status) {
+        const output = $(id);
+        let feedback;
         try {
-          await navigator.clipboard.writeText($("line").textContent);
-          msg("Copied. Paste into Mimi Art.");
+          await navigator.clipboard.writeText(output.textContent);
+          feedback = "Copied. Paste into " + card + " and save.";
         } catch {
-          const s = window.getSelection();
-          s.selectAllChildren($("line"));
-          msg("Copy the selected line into Mimi Art.");
+          window.getSelection().selectAllChildren(output);
+          feedback = "Copy the selected line into " + card + " and save.";
         }
-      };
+        $(status).textContent = feedback;
+        msg(feedback);
+      }
+      $("copy").onclick = () => copyLine("line", "Mimi Art", "copied-art");
+      $("copy-chat").onclick = () => copyLine("chat-line", "Mimi Emotes", "copied-chat");
       pen(false);
       twinkle(false);
     </script>

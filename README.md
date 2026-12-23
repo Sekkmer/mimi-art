@@ -15,10 +15,12 @@
 
 You need a full visor with a **Mimi Art** notecard to use your drawing in Second Life.
 
-1. Upload the PNG as a texture in Second Life. Copy the texture’s asset UUID.
-2. Paste the UUID into Mimi Art in the browser and choose **Copy line**.
-3. On the visor, open **Edit → Contents → Mimi Art**. Add the line and save the notecard. Use only one active line per name. Put `#` at the start of the line to restore the original.
-4. For the sample, select **Nova** in Arcade or type `/77 pack nova` in Nearby Chat. To trigger it with `!nova`, add `pack:nova !nova` to **Mimi Emotes**.
+Upload the PNG as a texture in Second Life. Copy its UUID into the editor. On your full visor, open **Edit → Contents**. The editor makes a separate line for each notecard.
+
+1. Choose **Copy art line** and paste it into **Mimi Art**. Save the card. For the sample, look for Nova in Arcade or type `/77 pack nova`. Replacing a face keeps its existing shortcuts.
+2. **Optional** · To play it from chat, choose a shortcut such as `!nova`. Choose **Copy chat line** and paste the result, `pack:nova !nova`, into **Mimi Emotes**. Save and try `!nova` in **Test chat**.
+
+Keep one active art line per name. If a shortcut already appears on another line, remove it there first. To undo a change, put `#` at the start of the line you added and save that card.
 
 ## Use it offline
 
